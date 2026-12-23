@@ -1,6 +1,6 @@
 /* AI모아ON 서비스 워커 — 앱 껍데기를 캐시해 오프라인에서도 열린다.
    모든 질문·답변·즐겨찾기는 이 기기의 localStorage에만 저장되고 서버로 보내지 않는다. */
-const CACHE = 'aihub-shell-v2';
+const CACHE = 'aihub-shell-v3';
 const FILES = [
   './',
   './index.html',

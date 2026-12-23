@@ -1,8 +1,9 @@
-/* AI모아ON — 앱 로직 (완전 정적, 서버·외부 유료 API 0)
+/* AI모아ON — 앱 로직 (v2 · 화사한 3파전 토론 무대 / 완전 정적, 서버·외부 유료 API 0)
    - 45개 AI 서비스 필터(카테고리·무료만·검색·목적별 칩·즐겨찾기)
-   - AI 연합 회의실: ① 각자 의견 → ② 서로 반박·질문 → ③ 최종 합의 결론
-   - 가짜 AI 답변은 만들지 않는다. 각 AI에 넣을 "최적화 질문 프롬프트"만 자동 구성하고,
-     실제 답변은 사용자가 해당 AI에서 받아 붙여 넣는다. (localStorage에만 저장) */
+   - 3파전 토론 무대: 질문 → 적합도 TOP 3 등장(팝인) → ●●● 타이핑 → 좌·우·좌 말풍선 톡! 톡! 톡!
+     → 바로 열기 / 답변 넣기(실제 답변으로 교체) → ② 서로 반박 → ③ 최종 결론
+   - 가짜 AI 답변은 만들지 않는다. 말풍선 대사는 "토론 오프닝" 안내 멘트이며,
+     진짜 답변은 사용자가 각 AI에서 받아 붙여 넣는다. (localStorage에만 저장) */
 (function () {
   'use strict';
 
@@ -17,14 +18,13 @@
     cat: 'all', purpose: null, query: '', promptCat: 'all',
     council: null, viewStep: 1
   };
+  /* 말풍선별 패널 열림 상태(세션 한정, 저장하지 않음) */
+  var OPEN = { prompt: {}, ans: {} };
 
   var CHAIRS = ['chatgpt', 'claude', 'gemini', 'grok', 'perplexity', 'deepseek'];
   var REDUCED = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
 
-  /* ── 질문 의도 분류 (8종) → 의도별 드림팀 + 고유 역할 ─────────
-     각 의도마다 역할이 겹치지 않는 4개 AI를 기본 편성하고,
-     질문에 추가 키워드가 있으면(번역·PPT·음악·계산·실시간·코드·시각화·자료·멀티모달)
-     최대 5명까지 보강 편성한다. */
+  /* ── 질문 의도 분류 (13종) → 의도별 드림팀 + 고유 역할 ───────── */
   var INTENTS = {
     business: {
       key: 'intentBusiness',
@@ -125,11 +125,22 @@
     var n = max || 1200;
     return s.length > n ? s.slice(0, n) + ' …' : s;
   }
-  function hasAny(text, arr) { for (var i = 0; i < arr.length; i++) if (text.indexOf(arr[i]) >= 0) return true; return false; }
   function roleName(role) { return t(D.roles[role].key); }
+  function capKey(role) { return String(role).split('_').map(function (p) { return p.charAt(0).toUpperCase() + p.slice(1); }).join(''); }
   function pcLabel(id) { for (var i = 0; i < D.promptCats.length; i++) if (D.promptCats[i].id === id) return D.promptCats[i].emoji + ' ' + t(D.promptCats[i].key); return id; }
   function catLabel(id) { if (id === 'all') return '🗂️ ' + t('catAll'); for (var i = 0; i < D.categories.length; i++) if (D.categories[i].id === id) return D.categories[i].emoji + ' ' + t(D.categories[i].key); return id; }
   function purposeById(id) { for (var i = 0; i < D.purposes.length; i++) if (D.purposes[i].id === id) return D.purposes[i]; return null; }
+  function rgbStr(hex) {
+    var h = String(hex || '').replace('#', '');
+    if (h.length === 3) h = h.split('').map(function (c) { return c + c; }).join('');
+    var n = parseInt(h, 16);
+    if (isNaN(n) || h.length !== 6) return '91,124,255';
+    return ((n >> 16) & 255) + ',' + ((n >> 8) & 255) + ',' + (n & 255);
+  }
+  function rcVars(hex) {
+    var r = rgbStr(hex);
+    return '--rc:#' + String(hex || '#5b7cff').replace('#', '') + ';--rc-08:rgba(' + r + ',0.07);--rc-12:rgba(' + r + ',0.12);--rc-15:rgba(' + r + ',0.16);--rc-22:rgba(' + r + ',0.26);--rc-25:rgba(' + r + ',0.28);--rc-30:rgba(' + r + ',0.32)';
+  }
 
   var toastTimer = null;
   function toast(msg) {
@@ -152,11 +163,7 @@
     });
   }
 
-  /* ── 질문 의도 분류 + 적합도 TOP 3 정예 출전 ──────────────
-     8개 의도(사업·수익화 / 법률·계약 / 코딩·기술 / 글쓰기·기획 / 마케팅·영상·숏츠 /
-     검색·팩트체크 / 디자인·이미지 / 일상·일반)를 판별하고,
-     의도 적합도 + 역할별 키워드 적중을 합산해 상위 3개 AI가 기본 출전한다.
-     나머지는 pool로 두어 "+1명 더 참전"으로 한 명만 추가할 수 있다. */
+  /* ── 질문 의도 분류 + 적합도 TOP 3 정예 출전 ────────────── */
   var INTENT_AFFINITY = {
     business:  { strategy: 3, math: 3, evidence: 2, logic: 2, doc: 1, multimodal: 1 },
     legal:     { logic: 3, evidence: 3, strategy: 2, research: 2, math: 1, translate: 1 },
@@ -233,7 +240,7 @@
   function rolePromptKey(role) { return 'p' + role.charAt(0).toUpperCase() + role.slice(1); }
   function buildRolePrompt(role) { return t(rolePromptKey(role), { q: S.council ? S.council.q : '' }); }
   function r1Count() { if (!S.council) return 0; return S.council.team.filter(function (r) { return String(S.council.r1[r] || '').trim().length > 0; }).length; }
-  function r2Count() { if (!S.council) return 0; return S.council.team.filter(function (r) { return String(S.council.r2[r] || '').trim().length > 0; }).length; }
+  function r2Count() { if (!S.council) return 0; return S.council.team.filter(function (r) { return String((S.council.r2 || {})[r] || '').trim().length > 0; }).length; }
 
   function buildCritiquePrompt(role) {
     var c = S.council; if (!c) return '';
@@ -257,7 +264,7 @@
       var svc = svcMap[D.roles[r].ai];
       var a1 = String(c.r1[r] || '').trim();
       if (a1) r1b.push(t('r2BlockLine', { role: roleName(r), ai: svc.name, text: clip(a1, 1600) }));
-      var a2 = String(c.r2[r] || '').trim();
+      var a2 = String((c.r2 || {})[r] || '').trim();
       if (a2) r2b.push(t('r2BlockLine2', { role: roleName(r), ai: svc.name, text: clip(a2, 1600) }));
     });
     return t('r3Prompt', {
@@ -296,17 +303,6 @@
     if (svc.prefill) return { href: svc.prefill.split('{q}').join(encodeURIComponent(prompt)), prefill: true };
     return { href: svc.url, prefill: false };
   }
-  function openAnchorHTML(svc, prompt, copyKind, role) {
-    var sp = openSpec(svc, prompt);
-    if (sp.prefill) {
-      return '<a class="go" href="' + esc(sp.href) + '" target="_blank" rel="noopener noreferrer">' + esc(t('openPrefill')) + ' ↗</a>';
-    }
-    return '<a class="go copyvariant" href="' + esc(svc.url) + '" target="_blank" rel="noopener noreferrer" data-copyopen="' + copyKind + '" data-role="' + esc(role || '') + '">' + esc(t('openCopy')) + ' ↗</a>';
-  }
-  function badgeHTML(svc, prompt) {
-    var sp = openSpec(svc, prompt);
-    return '<span class="c-badge ' + (sp.prefill ? 'prefill' : 'copyopen') + '">' + esc(sp.prefill ? t('sendBadge') : t('copyBadge')) + '</span>';
-  }
 
   /* ── 복사 ────────────────────────────────────────────── */
   function fallbackCopy(txt) {
@@ -339,305 +335,388 @@
     });
   }
 
-  /* ── 모션: TOP3 팝인 + 적합도 카운트업 + 림라이트 ─────────── */
-  function animateTeamIn() {
+  /* ════════════════════════════════════════════════════════
+     🎪 3파전 토론 무대
+     ════════════════════════════════════════════════════════ */
+  function provText(role) { return t('prov' + capKey(role)); }
+
+  /* 말풍선 대본(오프닝 안내 멘트) — 실제 AI 답변이 아님을 배지로 표시한다 */
+  function scriptText(round, role) {
+    var c = S.council; if (!c) return '';
+    if (round === 'r3') {
+      var chairSvc = svcMap[c.chair] || svcMap.chatgpt;
+      return t('cut3Script', { chair: chairSvc.name });
+    }
+    var info = D.roles[role]; if (!info) return '';
+    if (round === 'r1') {
+      var idx = c.team.indexOf(role);
+      var nextRole = c.team[(idx + 1) % c.team.length] || role;
+      var nextSvc = svcMap[D.roles[nextRole].ai];
+      var target = (nextRole === role) ? nextSvc.name : (nextSvc.name + ' (' + roleName(nextRole) + ')');
+      return t('openLine', { emoji: info.emoji, role: roleName(role), why: t(info.whyKey) }) + '\n' +
+             t('fitLine', { fit: t(info.fitKey) }) + '\n' +
+             t('provLine', { target: target, prov: provText(role) });
+    }
+    var others = c.team.filter(function (r) { return r !== role; }).map(function (r) { return svcMap[D.roles[r].ai].name; });
+    return t('cut2Script') + '\n' + t('provLine', { target: others.join(' · '), prov: provText(role) });
+  }
+
+  function castHTML() {
+    var c = S.council;
+    return c.team.map(function (role, i) {
+      var info = D.roles[role], svc = svcMap[info.ai];
+      var fi = (c.info && c.info[role]) || { pct: 70 };
+      return '<div class="debater" data-role="' + role + '" style="' + rcVars(svc.color) + ';--i:' + i + '">' +
+        '<div class="dv-ava"><span class="dv-emoji" aria-hidden="true">' + svc.emoji + '</span><span class="dv-pct" data-pct="' + fi.pct + '">' + fi.pct + '%</span></div>' +
+        '<div class="dv-name">' + esc(svc.name) + '</div>' +
+        '<div class="dv-role">' + info.emoji + ' ' + esc(roleName(role)) + '</div>' +
+        '</div>';
+    }).join('');
+  }
+
+  function rowHTML(round, role, idx) {
+    var c = S.council;
+    var isR3 = round === 'r3';
+    var info = isR3 ? null : D.roles[role];
+    var svc = isR3 ? (svcMap[c.chair] || svcMap.chatgpt) : svcMap[info.ai];
+    var key = isR3 ? 'r3:final' : (round + ':' + role);
+    var raw = isR3 ? String(c.finalNote || '') : String((c[round] && c[round][role]) || '');
+    var hasAns = raw.trim().length > 0;
+    var promptText = isR3 ? buildFinalPrompt() : (round === 'r1' ? buildRolePrompt(role) : buildCritiquePrompt(role));
+    var sp = openSpec(svc, promptText);
+    var side = (idx % 2 === 0) ? 'left' : 'right';
+    var fi = (!isR3 && c.info && c.info[role]) || { pct: 70 };
+
+    var badgeCls = hasAns ? ('real' + (isR3 ? ' gold' : '')) : 'script';
+    var badgeText = hasAns
+      ? (isR3 ? t('badgeFinal') : t('badgeReal'))
+      : (round === 'r1' ? t('badgeScript') : (round === 'r2' ? t('badgeScript2') : t('badgeScript3')));
+    var text = hasAns ? raw : scriptText(round, role);
+
+    var whoHTML = isR3
+      ? '<span class="b-name">' + esc(svc.name) + '</span><span class="b-role">👑 ' + esc(t('r3Chair')) + '</span>'
+      : '<span class="b-name">' + esc(svc.name) + '</span><span class="b-role">' + info.emoji + ' ' + esc(roleName(role)) + '</span><span class="b-pct">' + esc(t('fitLabel')) + ' ' + fi.pct + '%</span>';
+
+    var openHTML = sp.prefill
+      ? '<a class="pill open" href="' + esc(sp.href) + '" target="_blank" rel="noopener noreferrer">' + esc(t('openNow')) + '</a>'
+      : '<a class="pill open copyvariant" href="' + esc(svc.url) + '" target="_blank" rel="noopener noreferrer" data-copyopen="' + round + '"' + (isR3 ? '' : ' data-role="' + role + '"') + '>' + esc(t('openNow')) + '</a>';
+
+    var taId = isR3 ? 'finalNote' : (round + '-ans-' + role);
+    var taRole = isR3 ? 'final' : role;
+    var taPh = isR3 ? t('r3NotePh') : t(round === 'r1' ? 'r1AnswerPh' : 'r2AnswerPh', { ai: svc.name });
+    var pmLabel = round === 'r2' ? t('r2PromptLabel') : (isR3 ? t('r3PromptLabel') : t('promptBoxLabel'));
+    var copyBtn = '<button type="button" class="mini-btn copy" data-copy="' + round + '"' + (isR3 ? '' : ' data-role="' + role + '"') + '>' + esc(t('promptCopy')) + '</button>';
+
+    return '<div class="b-row ' + side + (hasAns ? ' has-real' : '') + (OPEN.ans[key] ? ' ans-open' : '') + (OPEN.prompt[key] ? ' pm-open' : '') + '" data-round="' + round + '" data-role="' + taRole + '" style="' + rcVars(svc.color) + ';--i:' + idx + '">' +
+      '<div class="b-ava" aria-hidden="true"><span>' + svc.emoji + '</span></div>' +
+      '<div class="b-col">' +
+        '<div class="b-who">' + whoHTML + '</div>' +
+        '<div class="bubble">' +
+          '<span class="b-badge ' + badgeCls + '" data-badge>' + esc(badgeText) + '</span>' +
+          '<div class="typing" aria-hidden="true"><i></i><i></i><i></i></div>' +
+          '<p class="b-text" data-text>' + esc(text) + '</p>' +
+        '</div>' +
+        '<div class="b-actions">' + openHTML +
+          '<button type="button" class="pill ans" data-act="ans" data-key="' + key + '">' + esc(hasAns ? t('answerEdit') : t('answerBtn')) + '</button>' +
+          '<button type="button" class="b-link" data-act="pm" data-key="' + key + '" aria-expanded="' + (OPEN.prompt[key] ? 'true' : 'false') + '">' + esc(OPEN.prompt[key] ? t('promptHide') : t('promptShow')) + '</button>' +
+        '</div>' +
+        '<div class="b-extra ans-box" data-extra="ans"' + (OPEN.ans[key] ? '' : ' hidden') + '>' +
+          '<label class="ex-lbl" for="' + taId + '">✍️ ' + esc(t('answerLabel', { ai: svc.name })) + '</label>' +
+          '<textarea id="' + taId + '" class="answer' + (hasAns ? ' has' : '') + '" data-answer="' + round + '" data-role="' + taRole + '" rows="3" placeholder="' + esc(taPh) + '">' + esc(raw) + '</textarea>' +
+        '</div>' +
+        '<div class="b-extra pm-box" data-extra="pm"' + (OPEN.prompt[key] ? '' : ' hidden') + '>' +
+          '<div class="pm-head"><span>💬 ' + esc(pmLabel) + '</span>' + copyBtn + '</div>' +
+          '<pre class="prompt" data-box>' + esc(promptText) + '</pre>' +
+        '</div>' +
+      '</div>' +
+    '</div>';
+  }
+
+  function chairsHTML() {
+    var c = S.council;
+    if (!c) return '';
+    return CHAIRS.filter(function (id) { return !!svcMap[id]; }).map(function (id) {
+      var s = svcMap[id];
+      return '<button type="button" class="chair-chip' + (c.chair === id ? ' active' : '') + '" data-chair="' + id + '" aria-pressed="' + (c.chair === id ? 'true' : 'false') + '">' + s.emoji + ' ' + esc(s.name) + '</button>';
+    }).join('');
+  }
+
+  function markShown(root) {
+    $$('.b-row', root).forEach(function (r) { r.classList.remove('pre', 'typing', 'post'); r.classList.add('post'); });
+  }
+
+  function renderCut2() {
+    var c = S.council, el = $('#bubbles2');
+    if (!el) return;
+    if (c && c.r2gen && c.team && c.team.length) {
+      el.innerHTML = c.team.map(function (role, i) { return rowHTML('r2', role, i); }).join('');
+      markShown(el);
+    } else el.innerHTML = '';
+  }
+
+  function renderCut3() {
+    var c = S.council, el = $('#bubbles3'), ch = $('#chairRow');
+    if (!el) return;
+    if (c && c.r3gen && c.team && c.team.length) {
+      if (ch) ch.innerHTML = chairsHTML();
+      el.innerHTML = rowHTML('r3', 'final', 0);
+      markShown(el);
+    } else {
+      if (ch) ch.innerHTML = '';
+      el.innerHTML = '';
+    }
+  }
+
+  function renderStage() {
+    var c = S.council;
+    var has = !!(c && c.team && c.team.length);
+    var qEl = $('#councilQ');
+    if (qEl && c && c.q && document.activeElement !== qEl) qEl.value = c.q;
+    $('#stageEmpty').hidden = has;
+    $('#scriptNote').hidden = !has;
+    var cast = $('#cast');
+    cast.hidden = !has;
+    cast.classList.remove('play');
+    cast.innerHTML = has ? castHTML() : '';
+    $('#bubbles1').innerHTML = has ? c.team.map(function (role, i) { return rowHTML('r1', role, i); }).join('') : '';
+    if (has) markShown($('#bubbles1'));
+    renderCut2();
+    renderCut3();
+    updateStatus();
+  }
+
+  function roundsHTML() {
+    var c = S.council;
+    var has = !!(c && c.team && c.team.length);
+    var ready = has && r1Count() >= 1;
+    var r2 = !!(c && c.r2gen), r3 = !!(c && c.r3gen);
+    function cls(i, done, locked) {
+      var a = [];
+      if (S.viewStep === i) a.push('active'); else if (done) a.push('done');
+      if (locked) a.push('locked');
+      return a.join(' ');
+    }
+    return '<button type="button" class="rstep ' + cls(1, has, false) + '" data-step="1" role="tab"><b>1</b>' + esc(t('rstep1')) + '</button>' +
+      '<span class="rarrow">→</span>' +
+      '<button type="button" class="rstep ' + cls(2, r2, !ready) + '" data-step="2" role="tab"><b>2</b>' + esc(t('rstep2')) + '</button>' +
+      '<span class="rarrow">→</span>' +
+      '<button type="button" class="rstep ' + cls(3, r3, !ready) + '" data-step="3" role="tab"><b>3</b>' + esc(t('rstep3')) + '</button>';
+  }
+
+  function updateStatus() {
+    var c = S.council;
+    var has = !!(c && c.team && c.team.length);
+    var n1 = r1Count();
+    var it = $('#intentTag');
+    if (it) {
+      var txt = (c && c.intent) ? ('🎯 ' + t('intentLabel') + ': ' + t(INTENTS[c.intent] ? INTENTS[c.intent].key : 'intentGeneral')) : '';
+      it.textContent = txt; it.hidden = !(txt && has);
+    }
+    $('#teamCount').textContent = has ? t('teamReady', { n: c.team.length }) : '';
+    $('#replayBtn').hidden = !has;
+    $('#nextRow').hidden = !has;
+    $('#copyAllRow').hidden = !has;
+    var nh = $('#nextHint');
+    nh.textContent = has ? (n1 >= 1 ? t('nextReady', { n: n1 }) : t('nextHint')) : '';
+    nh.classList.toggle('ready', n1 >= 1);
+    $('#roundsStrip').innerHTML = roundsHTML();
+    var aw = $('#addOne');
+    if (aw) {
+      var canAdd = has && c.team.length === 3 && c.pool && c.pool.length > 0;
+      aw.hidden = !canAdd;
+      if (canAdd) aw.textContent = t('addOne') + ' — ' + svcMap[D.roles[c.pool[0]].ai].name;
+    }
+    var b2 = $('#btnR2'); if (b2) b2.textContent = t('nextR2');
+    var b3 = $('#btnR3'); if (b3) b3.textContent = t('nextR3');
+    var b3b = $('#btnR3b'); if (b3b) b3b.textContent = t('nextR3');
+    var cut2 = $('#cut2'); if (cut2) cut2.hidden = !(c && c.r2gen);
+    var cut3 = $('#cut3'); if (cut3) cut3.hidden = !(c && c.r3gen);
+  }
+
+  /* ── 장면 연출 타이머 ─────────────────────────────────── */
+  var seqTimers = [];
+  function later(fn, ms) { seqTimers.push(setTimeout(fn, ms)); }
+  function clearSeq() {
+    seqTimers.forEach(clearTimeout); seqTimers = [];
+    $$('.b-row.pre, .b-row.typing').forEach(function (r) { r.classList.remove('pre', 'typing'); r.classList.add('post'); });
+  }
+
+  function animatePct() {
     if (REDUCED) return;
-    var cards = $$('#teamGrid .c-card');
-    cards.forEach(function (card, i) {
-      card.style.animationDelay = (i * 110) + 'ms';
-      card.style.setProperty('--rd', (0.8 + i * 0.35) + 's');
-      card.classList.add('pop', 'rim');
-    });
-    cards.forEach(function (card, i) {
-      var badge = card.querySelector('.fit-badge'); if (!badge) return;
-      var target = parseInt(card.getAttribute('data-pct'), 10) || 0;
-      var label = badge.textContent.replace(/\s*\d+%$/, '');
-      var start = (window.performance ? performance.now() : Date.now()) + i * 110 + 150;
+    $$('#cast .dv-pct').forEach(function (el, i) {
+      var target = parseInt(el.getAttribute('data-pct'), 10) || 0;
+      var start = (window.performance ? performance.now() : Date.now()) + i * 150 + 140;
       var dur = 650;
-      badge.textContent = label + ' ' + (target > 0 ? '0%' : '');
       function step(now) {
         var p = Math.max(0, Math.min(1, (now - start) / dur));
-        var eased = 1 - Math.pow(1 - p, 3);
-        badge.textContent = label + ' ' + Math.round(target * eased) + '%';
-        if (p < 1) requestAnimationFrame(step); else badge.textContent = label + ' ' + target + '%';
+        var e = 1 - Math.pow(1 - p, 3);
+        el.textContent = Math.round(target * e) + '%';
+        if (p < 1) requestAnimationFrame(step); else el.textContent = target + '%';
       }
       requestAnimationFrame(step);
     });
   }
 
-  /* 라운드 전환 플래시 + 스캔/골드 수렴 효과 */
-  function playRoundFx(n, text, kind) {
-    if (REDUCED) return;
-    var sec = document.getElementById('round' + n); if (!sec) return;
-    var f = document.createElement('div');
-    f.className = 'round-flash ' + kind;
-    f.textContent = text;
-    sec.appendChild(f);
-    sec.classList.remove('scan-sweep', 'gold-converge');
-    void sec.offsetWidth;
-    sec.classList.add(kind === 'cyan' ? 'scan-sweep' : 'gold-converge');
-    setTimeout(function () {
-      if (f.parentNode) f.parentNode.removeChild(f);
-      sec.classList.remove('scan-sweep', 'gold-converge');
-    }, 1150);
+  /* 1라운드: 3파전 등장(팝인) → ●●● 타이핑 → 말풍선 톡! 톡! 톡! (좌·우·좌) */
+  function playRound1() {
+    var rows = $$('#bubbles1 .b-row');
+    var cast = $('#cast');
+    if (!rows.length) return;
+    clearSeq();
+    cast.classList.remove('play'); void cast.offsetWidth;
+    if (REDUCED) { rows.forEach(function (r) { r.classList.remove('pre', 'typing', 'post'); r.classList.add('post'); }); return; }
+    cast.classList.add('play');
+    animatePct();
+    rows.forEach(function (r) { r.classList.remove('post', 'typing'); r.classList.add('pre'); });
+    rows.forEach(function (row, i) {
+      var t0 = 560 + i * 840;
+      later(function () { row.classList.remove('pre'); row.classList.add('typing'); }, t0);
+      later(function () { row.classList.remove('typing'); row.classList.add('post'); }, t0 + 660);
+    });
+    var end = 560 + rows.length * 840 + 240;
+    later(function () { var rb = $('#replayBtn'); rb.classList.remove('pulse'); void rb.offsetWidth; rb.classList.add('pulse'); }, end);
   }
 
-  /* ── 스테퍼 / 라운드 상태 ─────────────────────────────── */
-  function stepperHTML() {
-    var c = S.council;
-    var hasTeam = !!(c && c.team && c.team.length);
-    var n1 = r1Count(), n2 = r2Count();
-    var ready2 = n1 >= 1, ready3 = n1 >= 1;
-    var done1 = hasTeam, done2 = n2 >= 1, done3 = !!(c && c.finalNote && c.finalNote.trim());
-    var active = S.viewStep;
-
-    function cls(i, ready, done) {
-      var a = [];
-      if (!ready) a.push('locked'); else if (done) a.push('done'); else a.push('available');
-      if (active === i) a.push('active');
-      return a.join(' ');
-    }
-    var sub1 = hasTeam ? t('teamReady', { n: c.team.length }) : t('step1Sub');
-    var sub2 = n2 > 0 ? t('answeredN', { n: n2 }) : t('step2Sub');
-    var sub3 = done3 ? t('saved') : t('step3Sub');
-
-    return '<button type="button" class="step ' + cls(1, true, done1) + '" data-step="1" role="tab">' +
-      '<span class="num">' + (done1 ? '✓' : '1') + '</span><span class="lbl">① ' + esc(t('step1')) + '</span><span class="sub">' + esc(sub1) + '</span></button>' +
-      '<button type="button" class="step ' + cls(2, ready2, done2) + '" data-step="2" role="tab">' +
-      '<span class="num">' + (done2 ? '✓' : '2') + '</span><span class="lbl">② ' + esc(t('step2')) + '</span><span class="sub">' + esc(sub2) + '</span></button>' +
-      '<button type="button" class="step ' + cls(3, ready3, done3) + '" data-step="3" role="tab">' +
-      '<span class="num">' + (done3 ? '✓' : '3') + '</span><span class="lbl">③ ' + esc(t('step3')) + '</span><span class="sub">' + esc(sub3) + '</span></button>';
-  }
-
-  function updateLocks() {
-    var c = S.council;
-    var n1 = r1Count();
-    var hasTeam = !!(c && c.team && c.team.length);
-    $('#stepper').innerHTML = stepperHTML();
-    $('#r1Empty').hidden = hasTeam;
-    $('#teamCount').textContent = hasTeam ? t('teamReady', { n: c.team.length }) : '';
-    $('#copyAllR1').hidden = !hasTeam;
-    var it = $('#intentTag');
-    if (it) it.textContent = (c && c.intent) ? ('🎯 ' + t('intentLabel') + ': ' + t(INTENTS[c.intent] ? INTENTS[c.intent].key : 'intentGeneral')) : '';
-    $('#r1CountTag').textContent = n1 > 0 ? t('answeredN', { n: n1 }) : '';
-    $('#r2Lock').hidden = n1 >= 1;
-    $('#r2Body').hidden = n1 < 1;
-    $('#copyAllR2').hidden = !(c && c.r2gen);
-    $('#r3Lock').hidden = n1 < 1;
-    $('#r3Body').hidden = n1 < 1;
-    $('#r3Out').hidden = !(c && c.r3gen);
-    $('#r3NoteTag').textContent = (c && c.finalNote && c.finalNote.trim()) ? t('saved') : '';
-    var aw = $('#addOneWrap');
-    if (aw) {
-      var canAdd = hasTeam && c.team.length === 3 && c.pool && c.pool.length > 0;
-      aw.hidden = !canAdd;
-      if (canAdd) { var next = svcMap[D.roles[c.pool[0]].ai]; $('#addOne').textContent = t('addOne') + ' — ' + next.name; }
-    }
-  }
-
-  /* ── 만화 말풍선 타임라인 (1·2라운드 모아보기 + 3라운드 결론 선언) ── */
-  function bubbleRowHTML(kind, role, idx, offset) {
-    var info = D.roles[role], svc = svcMap[info.ai];
-    var text = kind === 'r1' ? String(S.council.r1[role] || '') : String(S.council.r2[role] || '');
-    var empty = !text.trim();
-    var side = ((idx + offset) % 2 === 0) ? 'left' : 'right';
-    var tagText = kind === 'r1' ? t('bTagR1') : t('bTagR2');
-    var ph = kind === 'r1' ? t('bEmptyR1') : t('bEmptyR2');
-    return '<div class="b-row ' + side + '" data-kind="' + kind + '" data-role="' + role + '" style="--rc:' + svc.color + '; --d:' + (idx * 110) + 'ms">' +
-      '<div class="b-avatar" aria-hidden="true">' + info.emoji + '</div>' +
-      '<div class="b-wrap">' +
-      '<div class="b-meta"><span class="b-name">' + esc(svc.name) + '</span><span class="b-tag">' + esc(info.emoji + ' ' + roleName(role)) + '</span><span class="b-tag round">' + esc(tagText) + '</span></div>' +
-      '<div class="bubble' + (empty ? ' empty' : '') + '">' + esc(empty ? ph : text) + '</div>' +
-      '</div></div>';
-  }
-  function renderR1Timeline() {
-    var el = $('#r1Timeline'), c = S.council;
-    if (!el) return;
-    if (!c || !c.team.length) { el.hidden = true; el.innerHTML = ''; return; }
-    el.hidden = false;
-    el.innerHTML = '<div class="bubble-tl-head">💬 <b>' + esc(t('bHeadR1')) + '</b></div>' +
-      c.team.map(function (r, i) { return bubbleRowHTML('r1', r, i, 0); }).join('');
-  }
-  function renderR2Timeline() {
-    var el = $('#r2Timeline'), c = S.council;
-    if (!el) return;
-    if (!c || !c.r2gen || !c.team.length) { el.hidden = true; el.innerHTML = ''; return; }
-    el.hidden = false;
-    el.innerHTML = '<div class="bubble-tl-head">🔥 <b>' + esc(t('bHeadR2')) + '</b></div>' +
-      c.team.map(function (r, i) { return bubbleRowHTML('r2', r, i, c.team.length); }).join('');
-  }
-  function updateBubble(kind, role) {
-    if (!S.council) return;
-    var text, bub, ph;
-    if (kind === 'r3') {
-      text = String(S.council.finalNote || ''); bub = $('#r3Bubble'); ph = t('bEmptyR3');
-    } else {
-      text = kind === 'r1' ? String(S.council.r1[role] || '') : String(S.council.r2[role] || '');
-      bub = document.querySelector('#' + kind + 'Timeline .b-row[data-role="' + role + '"] .bubble');
-      ph = kind === 'r1' ? t('bEmptyR1') : t('bEmptyR2');
-    }
-    if (!bub) return;
-    var empty = !text.trim();
-    bub.textContent = empty ? ph : text;
-    bub.classList.toggle('empty', empty);
-    if (!REDUCED) { bub.classList.remove('bump'); void bub.offsetWidth; bub.classList.add('bump'); }
-  }
-
-  /* ── 회의실 렌더 ─────────────────────────────────────── */
-  function renderTeamGrid() {
-    var el = $('#teamGrid'), c = S.council;
-    if (!c || !c.team.length) { el.innerHTML = ''; return; }
-    el.innerHTML = c.team.map(function (role) {
-      var info = D.roles[role], svc = svcMap[info.ai];
-      var prompt = buildRolePrompt(role);
-      var has = String(c.r1[role] || '').trim().length > 0;
-      var fi = (c.info && c.info[role]) || { pct: 70, matched: [] };
-      var kw = (fi.matched && fi.matched.length) ? '<span class="c-hit"> · ' + esc(t('hitKeywords')) + ': ' + esc(fi.matched.join(', ')) + '</span>' : '';
-      return '<article class="c-card" data-role="' + role + '" data-pct="' + fi.pct + '" style="--rc:' + svc.color + '">' +
-        '<div class="c-head"><div class="c-emoji">' + info.emoji + '</div>' +
-        '<div class="c-titles"><div class="c-role">' + esc(info.emoji + ' ' + roleName(role) + ' · ' + t('roleFitLabel')) + '</div>' +
-        '<div class="c-ai">' + esc(svc.name) + ' <span class="c-maker">' + esc(svc.maker) + '</span></div></div>' +
-        '<div class="c-badges"><span class="fit-badge">' + esc(t('fitLabel')) + ' ' + fi.pct + '%</span>' + badgeHTML(svc, prompt) + '</div></div>' +
-        '<div class="c-fit">💡 ' + esc(t(info.whyKey || info.fitKey)) + kw + '</div>' +
-        '<div class="p-box-label">' + esc(t('promptBoxLabel')) + '</div>' +
-        '<pre class="p-box" data-box>' + esc(prompt) + '</pre>' +
-        '<div class="c-actions">' + openAnchorHTML(svc, prompt, 'r1', role) +
-        '<button type="button" class="copy" data-copy="r1" data-role="' + role + '">' + esc(t('copyBtn')) + '</button></div>' +
-        '<label class="a-label" for="r1-ans-' + role + '">' + esc(t('r1AnswerLabel')) +
-        ' <span class="saved-tag' + (has ? ' show' : '') + '">' + esc(t('saved')) + '</span></label>' +
-        '<textarea id="r1-ans-' + role + '" class="answer' + (has ? ' has' : '') + '" data-answer="r1" data-role="' + role + '" placeholder="' + esc(t('r1AnswerPh', { ai: svc.name })) + '">' + esc(c.r1[role] || '') + '</textarea>' +
-        '</article>';
-    }).join('');
-    renderR1Timeline();
-  }
-
-  function renderR2Grid() {
-    var el = $('#r2Grid'), c = S.council;
-    if (!c || !c.r2gen || !c.team.length) { el.innerHTML = ''; renderR2Timeline(); return; }
-    el.innerHTML = c.team.map(function (role) {
-      var info = D.roles[role], svc = svcMap[info.ai];
-      var prompt = buildCritiquePrompt(role);
-      var has = String(c.r2[role] || '').trim().length > 0;
-      return '<article class="c-card r2-card" data-role="' + role + '" style="--rc:' + svc.color + '">' +
-        '<div class="c-head"><div class="c-emoji">' + info.emoji + '</div>' +
-        '<div class="c-titles"><div class="c-role">' + esc('🔥 ' + t('r2Head') + ' · ' + roleName(role)) + '</div>' +
-        '<div class="c-ai">' + esc(svc.name) + ' <span class="c-maker">' + esc(svc.maker) + '</span></div></div>' +
-        badgeHTML(svc, prompt) + '</div>' +
-        '<pre class="p-box" data-box>' + esc(prompt) + '</pre>' +
-        '<div class="c-actions">' + openAnchorHTML(svc, prompt, 'r2', role) +
-        '<button type="button" class="copy" data-copy="r2" data-role="' + role + '">' + esc(t('copyBtn')) + '</button></div>' +
-        '<label class="a-label" for="r2-ans-' + role + '">' + esc(t('r2AnswerLabel')) +
-        ' <span class="saved-tag' + (has ? ' show' : '') + '">' + esc(t('saved')) + '</span></label>' +
-        '<textarea id="r2-ans-' + role + '" class="answer' + (has ? ' has' : '') + '" data-answer="r2" data-role="' + role + '" placeholder="' + esc(t('r2AnswerPh', { ai: svc.name })) + '">' + esc(c.r2[role] || '') + '</textarea>' +
-        '</article>';
-    }).join('');
-    renderR2Timeline();
-  }
-
-  function renderR3Panel() {
-    var out = $('#r3Out'), c = S.council;
-    if (!c || !c.r3gen) { out.innerHTML = ''; return; }
-    var prompt = buildFinalPrompt();
-    var chairSvc = svcMap[c.chair] || svcMap.chatgpt;
-    var sp = openSpec(chairSvc, prompt);
-    var note = c.finalNote || '';
-    var chips = CHAIRS.map(function (id) {
-      var s = svcMap[id];
-      return '<button type="button" class="chair-chip' + (c.chair === id ? ' active' : '') + '" data-chair="' + id + '">' + s.emoji + ' ' + esc(s.name) + '</button>';
-    }).join('');
-    var openA = sp.prefill
-      ? '<a class="go" id="r3Open" href="' + esc(sp.href) + '" target="_blank" rel="noopener noreferrer">' + esc(t('openPrefill')) + ' ↗</a>'
-      : '<a class="go copyvariant" id="r3Open" href="' + esc(chairSvc.url) + '" target="_blank" rel="noopener noreferrer" data-copyopen="r3">' + esc(t('openCopy')) + ' ↗</a>';
-    out.innerHTML =
-      '<div class="r3-row"><span class="r3-label">👑 ' + esc(t('r3Chair')) + '</span><div class="chair-chips">' + chips + '</div></div>' +
-      '<div class="p-box-label">' + esc(t('r3PromptLabel')) + '</div>' +
-      '<pre class="p-box gold" id="r3Prompt" data-box>' + esc(prompt) + '</pre>' +
-      '<div class="c-actions">' + openA +
-      '<button type="button" class="copy" id="r3Copy" data-copy="r3">' + esc(t('copyBtn')) + '</button></div>' +
-      '<label class="a-label" for="finalNote">' + esc(t('r3NoteLabel')) +
-      ' <span class="saved-tag' + (note.trim() ? ' show' : '') + '">' + esc(t('saved')) + '</span></label>' +
-      '<textarea id="finalNote" placeholder="' + esc(t('r3NotePh')) + '">' + esc(note) + '</textarea>' +
-      '<div class="r3-declare">' +
-      '<div class="r3-crown-badge">👑 ' + esc(t('bCrown')) + '</div>' +
-      '<div class="b-r3" style="--rc:' + chairSvc.color + '">' +
-      '<div class="b-avatar" aria-hidden="true">' + chairSvc.emoji + '</div>' +
-      '<div class="b-meta"><span class="b-name">' + esc(chairSvc.name) + '</span><span class="b-tag">' + esc(t('bTagR3')) + '</span><span class="b-tag round">' + esc(t('bDeclare')) + '</span></div>' +
-      '<div class="bubble gold' + (note.trim() ? '' : ' empty') + '" id="r3Bubble">' + esc(note.trim() ? note : t('bEmptyR3')) + '</div>' +
-      '</div></div>';
-  }
-
-  function refreshR2() {
-    var c = S.council; if (!c || !c.r2gen) return;
-    $$('#r2Grid .c-card').forEach(function (card) {
-      var role = card.getAttribute('data-role');
-      if (!D.roles[role]) return;
-      var svc = svcMap[D.roles[role].ai];
-      var prompt = buildCritiquePrompt(role);
-      var box = card.querySelector('[data-box]'); if (box) box.textContent = prompt;
-      var a = card.querySelector('.go');
-      if (a) {
-        var sp = openSpec(svc, prompt);
-        if (sp.prefill) { a.className = 'go'; a.setAttribute('href', sp.href); a.removeAttribute('data-copyopen'); a.removeAttribute('data-role'); }
-        else { a.className = 'go copyvariant'; a.setAttribute('href', svc.url); a.setAttribute('data-copyopen', 'r2'); a.setAttribute('data-role', role); }
-      }
+  /* 2·3라운드: 타이핑 → 말풍선 차례로 */
+  function playCut(n) {
+    var rows = $$('#bubbles' + n + ' .b-row');
+    if (!rows.length) return;
+    clearSeq();
+    if (REDUCED) { rows.forEach(function (r) { r.classList.remove('pre', 'typing', 'post'); r.classList.add('post'); }); return; }
+    rows.forEach(function (r) { r.classList.remove('post', 'typing'); r.classList.add('pre'); });
+    rows.forEach(function (row, i) {
+      var t0 = 140 + i * 780;
+      later(function () { row.classList.remove('pre'); row.classList.add('typing'); }, t0);
+      later(function () { row.classList.remove('typing'); row.classList.add('post'); }, t0 + 620);
     });
   }
 
-  function renderCouncilAll() {
-    var qEl = $('#councilQ');
-    if (document.activeElement !== qEl && S.council && S.council.q) qEl.value = S.council.q;
-    renderTeamGrid();
-    renderR2Grid();
-    renderR3Panel();
-    updateLocks();
-    saveCouncil();
+  /* ── 말풍선 동기화(답변 붙여넣기 → 즉시 실제 답변으로 교체) ── */
+  function syncRow(round, role) {
+    var c = S.council; if (!c) return;
+    var row = document.querySelector('.b-row[data-round="' + round + '"][data-role="' + role + '"]');
+    if (!row) return;
+    var isR3 = round === 'r3';
+    var raw = isR3 ? String(c.finalNote || '') : String((c[round] && c[round][role]) || '');
+    var val = raw.trim();
+    var txt = row.querySelector('[data-text]');
+    var badge = row.querySelector('[data-badge]');
+    if (val) {
+      if (txt) txt.textContent = raw;
+      if (badge) { badge.textContent = isR3 ? t('badgeFinal') : t('badgeReal'); badge.className = 'b-badge real' + (isR3 ? ' gold' : ''); }
+      row.classList.add('has-real');
+    } else {
+      if (txt) txt.textContent = scriptText(round, role);
+      if (badge) {
+        badge.textContent = round === 'r1' ? t('badgeScript') : (round === 'r2' ? t('badgeScript2') : t('badgeScript3'));
+        badge.className = 'b-badge script';
+      }
+      row.classList.remove('has-real');
+    }
+    var ab = row.querySelector('[data-act="ans"]');
+    if (ab) ab.textContent = val ? t('answerEdit') : t('answerBtn');
   }
 
-  function scrollToRound(n) {
-    var el = document.getElementById('round' + n);
-    if (el) { try { el.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) { el.scrollIntoView(); } }
+  /* 1라운드 답변이 바뀌면 2·3라운드 프롬프트 상자/열기 링크 갱신 */
+  function patchOpen(row, svc, promptText, kind, role) {
+    if (!row) return;
+    var a = row.querySelector('.pill.open'); if (!a) return;
+    var sp = openSpec(svc, promptText);
+    if (sp.prefill) { a.className = 'pill open'; a.setAttribute('href', sp.href); a.removeAttribute('data-copyopen'); a.removeAttribute('data-role'); }
+    else {
+      a.className = 'pill open copyvariant'; a.setAttribute('href', svc.url);
+      a.setAttribute('data-copyopen', kind);
+      if (role) a.setAttribute('data-role', role); else a.removeAttribute('data-role');
+    }
+  }
+  function refreshDerived() {
+    var c = S.council; if (!c) return;
+    if (c.r2gen) {
+      $$('#bubbles2 .b-row').forEach(function (row) {
+        var role = row.getAttribute('data-role');
+        if (!D.roles[role]) return;
+        var svc = svcMap[D.roles[role].ai];
+        var promptText = buildCritiquePrompt(role);
+        var box = row.querySelector('[data-box]'); if (box) box.textContent = promptText;
+        patchOpen(row, svc, promptText, 'r2', role);
+      });
+    }
+    if (c.r3gen) {
+      var prompt3 = buildFinalPrompt();
+      var row3 = document.querySelector('#bubbles3 .b-row');
+      var box3 = row3 ? row3.querySelector('[data-box]') : null; if (box3) box3.textContent = prompt3;
+      patchOpen(row3, svcMap[c.chair] || svcMap.chatgpt, prompt3, 'r3', '');
+    }
   }
 
-  var scanBusy = false;
+  function scrollToEl(sel) {
+    var el = (typeof sel === 'string') ? document.querySelector(sel) : sel;
+    if (!el) return;
+    try { el.scrollIntoView({ behavior: REDUCED ? 'auto' : 'smooth', block: 'start' }); } catch (e) { el.scrollIntoView(); }
+  }
+
+  /* ── 질문 → 토론 시작! ─────────────────────────────────── */
   function onCall() {
     var qEl = $('#councilQ'); var q = qEl.value.trim();
     if (!q) { toast(t('noQuestion')); qEl.focus(); return; }
     if (S.council && S.council.q === q && S.council.team && S.council.team.length) {
-      S.viewStep = 1; saveCouncil(); updateLocks(); scrollToRound(1); return;
-    }
-    if (scanBusy) return;
-    var cls = classify(q);
-
-    function commit() {
-      var c2 = classify(q);
-      S.council = { q: q, intent: c2.intent, team: c2.team.slice(), pool: c2.pool.slice(), info: c2.info, r1: {}, r2: {}, r2gen: false, r3gen: false, chair: 'chatgpt', finalNote: '' };
-      S.viewStep = 1;
-      renderCouncilAll();
-      animateTeamIn();
-      scrollToRound(1);
+      scrollToEl('#stageCard');
+      playRound1();
       toast(t('teamReady', { n: S.council.team.length }));
+      return;
     }
+    var cls = classify(q);
+    OPEN = { prompt: {}, ans: {} };
+    S.council = {
+      q: q, intent: cls.intent, team: cls.team.slice(), pool: cls.pool.slice(), info: cls.info,
+      r1: {}, r2: {}, r2gen: false, r3gen: false, chair: 'chatgpt', finalNote: ''
+    };
+    S.viewStep = 1;
+    renderStage();
+    saveCouncil();
+    scrollToEl('#stageCard');
+    playRound1();
+    toast(t('teamReady', { n: S.council.team.length }));
+  }
 
-    var ov = $('#callScan');
-    if (REDUCED || !ov) { commit(); return; }
+  function startR2() {
+    var c = S.council;
+    if (!c || !c.team || !c.team.length) { toast(t('noQuestion')); return; }
+    if (r1Count() < 1) {
+      toast(t('r2NeedOne'));
+      var first = document.querySelector('#bubbles1 .b-row');
+      if (first) {
+        first.classList.remove('shake'); void first.offsetWidth; first.classList.add('shake');
+        scrollToEl(first);
+      }
+      return;
+    }
+    var fresh = !c.r2gen;
+    c.r2gen = true; if (!c.r2) c.r2 = {};
+    S.viewStep = 2;
+    renderCut2();
+    updateStatus();
+    saveCouncil();
+    $('#cut2').hidden = false;
+    playCut(2);
+    scrollToEl('#cut2');
+    if (fresh && r1Count() === 1) toast(t('r2OneWarn'));
+  }
 
-    /* 🚀 연합 호출 연출: 레이더 스캔 → 의도 분석 → 적합도 계산 → TOP 3 선발 (약 0.95초) */
-    scanBusy = true;
-    $('#teamGrid').innerHTML = '';
-    $('#scanText').textContent = t('scan1');
-    $('#scanIntent').textContent = '';
-    ov.hidden = false;
-    var t1 = setTimeout(function () { $('#scanText').textContent = t('scan2'); }, 340);
-    var t2 = setTimeout(function () {
-      $('#scanText').textContent = t('scan3');
-      $('#scanIntent').textContent = '🎯 ' + t('intentLabel') + ': ' + t(INTENTS[cls.intent] ? INTENTS[cls.intent].key : 'intentGeneral');
-    }, 640);
-    setTimeout(function () {
-      clearTimeout(t1); clearTimeout(t2);
-      ov.hidden = true;
-      scanBusy = false;
-      commit();
-    }, 960);
+  function startR3() {
+    var c = S.council;
+    if (!c || !c.team || !c.team.length) { toast(t('noQuestion')); return; }
+    if (r1Count() < 1) { toast(t('r3NeedOne')); return; }
+    var fresh = !c.r3gen;
+    c.r3gen = true;
+    S.viewStep = 3;
+    renderCut3();
+    updateStatus();
+    saveCouncil();
+    $('#cut3').hidden = false;
+    playCut(3);
+    scrollToEl('#cut3');
+    if (fresh && r2Count() === 0) toast(t('r3NoR2Note'));
   }
 
   function useExample(id) {
@@ -668,9 +747,9 @@
   function serviceCardHTML(s) {
     var fav = S.favs.indexOf(s.id) >= 0;
     var priceTxt = t(s.price === 'free' ? 'priceFree' : (s.price === 'partial' ? 'pricePartial' : 'pricePaid'));
-    return '<article class="svc-card" data-id="' + s.id + '">' +
+    return '<article class="svc-card" data-id="' + s.id + '" style="' + rcVars(s.color) + '">' +
       '<button type="button" class="star' + (fav ? ' on' : '') + '" data-id="' + s.id + '" aria-label="' + esc(fav ? t('starRemove') : t('starAdd')) + '" aria-pressed="' + (fav ? 'true' : 'false') + '">' + (fav ? '★' : '☆') + '</button>' +
-      '<div class="svc-top"><div class="svc-emoji">' + s.emoji + '</div>' +
+      '<div class="svc-top"><div class="svc-emoji" aria-hidden="true">' + s.emoji + '</div>' +
       '<div class="svc-titles"><div class="svc-name">' + esc(s.name) + '</div><div class="svc-maker">' + esc(s.maker) + '</div></div></div>' +
       '<p class="svc-desc">' + esc(s.desc[S.lang] || s.desc.ko) + '</p>' +
       '<div class="svc-badges"><span class="b ' + s.price + '">' + esc(priceTxt) + '</span>' +
@@ -711,7 +790,7 @@
     var text = p.p[S.lang] || p.p.ko;
     var enc = encodeURIComponent(text);
     return '<article class="pr-card" data-id="' + p.id + '">' +
-      '<div class="pr-top"><div class="pr-emoji">' + p.emoji + '</div><div><div class="pr-title">' + esc(p.t[S.lang] || p.t.ko) + '</div><div class="pr-cat">' + esc(pcLabel(p.cat)) + '</div></div></div>' +
+      '<div class="pr-top"><div class="pr-emoji" aria-hidden="true">' + p.emoji + '</div><div><div class="pr-title">' + esc(p.t[S.lang] || p.t.ko) + '</div><div class="pr-cat">' + esc(pcLabel(p.cat)) + '</div></div></div>' +
       '<pre class="pr-text">' + esc(text) + '</pre>' +
       '<div class="pr-actions">' +
       '<button type="button" class="copy" data-copy="pr:' + p.id + '">' + esc(t('copyBtn')) + '</button>' +
@@ -776,7 +855,7 @@
     renderServices();
     renderPromptCatChips();
     renderPrompts();
-    renderCouncilAll();
+    renderStage();
     setTab(S.tab);
     syncToggles();
   }
@@ -790,6 +869,11 @@
   function closeProModal() {
     var m = $('#proModal'); if (!m || m.hidden) return;
     m.hidden = true; document.body.classList.remove('modal-open');
+  }
+
+  function autoGrow(el) {
+    if (!el || el.tagName !== 'TEXTAREA') return;
+    try { el.style.height = 'auto'; el.style.height = Math.min(el.scrollHeight, 260) + 'px'; } catch (e) { /* ignore */ }
   }
 
   /* ── 이벤트 ──────────────────────────────────────────── */
@@ -807,7 +891,11 @@
       $('#proClose').addEventListener('click', closeProModal);
       $('#proCloseX').addEventListener('click', closeProModal);
     }
-    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeProModal(); });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') closeProModal();
+      if (e.key === 'Enter' && (e.ctrlKey || e.metaKey) && e.target && e.target.id === 'councilQ') { e.preventDefault(); onCall(); }
+    });
+
     document.addEventListener('click', function (e) {
       var el;
       if ((el = e.target.closest('.lang-btn'))) { setLang(el.getAttribute('data-lang')); return; }
@@ -823,13 +911,34 @@
         return;
       }
       if ((el = e.target.closest('.ex-chip'))) { useExample(el.getAttribute('data-ex')); return; }
-      if ((el = e.target.closest('.step'))) {
-        var n = parseInt(el.getAttribute('data-step'), 10);
-        if (S.viewStep === n) { scrollToRound(n); return; }
-        S.viewStep = n; saveCouncil(); updateLocks(); scrollToRound(n); return;
+      if ((el = e.target.closest('.rstep'))) {
+        var st = parseInt(el.getAttribute('data-step'), 10);
+        if (st === 1) scrollToEl('#stageCard');
+        else if (st === 2) { if (S.council && S.council.r2gen) scrollToEl('#cut2'); else startR2(); }
+        else if (st === 3) { if (S.council && S.council.r3gen) scrollToEl('#cut3'); else startR3(); }
+        return;
+      }
+      if ((el = e.target.closest('[data-act]'))) {
+        var act = el.getAttribute('data-act'), key = el.getAttribute('data-key');
+        var row = el.closest('.b-row');
+        if (!row) return;
+        var panel = row.querySelector('[data-extra="' + act + '"]');
+        if (!panel) return;
+        var show = panel.hidden;
+        panel.hidden = !show;
+        if (act === 'ans') OPEN.ans[key] = show; else OPEN.prompt[key] = show;
+        if (act === 'pm') {
+          el.textContent = show ? t('promptHide') : t('promptShow');
+          el.setAttribute('aria-expanded', show ? 'true' : 'false');
+        }
+        if (act === 'ans' && show) { var ta = panel.querySelector('textarea'); if (ta) setTimeout(function () { ta.focus(); }, 40); }
+        return;
       }
       if ((el = e.target.closest('.chair-chip'))) {
-        if (S.council) { S.council.chair = el.getAttribute('data-chair'); saveCouncil(); renderR3Panel(); }
+        if (S.council && S.council.r3gen) {
+          S.council.chair = el.getAttribute('data-chair');
+          saveCouncil(); renderCut3();
+        }
         return;
       }
       if ((el = e.target.closest('.chip[data-cat]'))) {
@@ -864,68 +973,37 @@
       if (el.matches && el.matches('textarea.answer')) {
         if (!S.council) return;
         var round = el.getAttribute('data-answer'), role = el.getAttribute('data-role');
-        if (round === 'r1') S.council.r1[role] = el.value; else S.council.r2[role] = el.value;
+        if (round === 'r3') S.council.finalNote = el.value;
+        else { if (!S.council[round]) S.council[round] = {}; S.council[round][role] = el.value; }
         el.classList.toggle('has', el.value.trim().length > 0);
-        var prev = el.previousElementSibling;
-        var tag = prev && prev.querySelector ? prev.querySelector('.saved-tag') : null;
-        if (tag) tag.classList.add('show');
-        saveCouncil(); updateLocks();
-        updateBubble(round, role);
-        return;
-      }
-      if (el.id === 'finalNote') {
-        if (!S.council) return;
-        S.council.finalNote = el.value;
-        var t2 = document.querySelector('#r3Out .saved-tag'); if (t2) t2.classList.add('show');
-        saveCouncil(); updateLocks();
-        updateBubble('r3');
+        autoGrow(el);
+        saveCouncil();
+        syncRow(round, role);
+        updateStatus();
         return;
       }
     });
 
     document.addEventListener('change', function (e) {
       var el = e.target;
-      if (el.matches && el.matches('textarea.answer')) {
-        if (S.council && S.council.r2gen) {
-          refreshR2();
-          if (S.council.r3gen) renderR3Panel();
-        }
-      }
+      if (el.matches && el.matches('textarea.answer')) refreshDerived();
     });
 
     $('#councilCall').addEventListener('click', onCall);
+    $('#replayBtn').addEventListener('click', function () { playRound1(); scrollToEl('#stageCard'); });
+    $('#btnR2').addEventListener('click', startR2);
+    $('#btnR3').addEventListener('click', startR3);
+    $('#btnR3b').addEventListener('click', startR3);
     $('#addOne').addEventListener('click', function () {
       if (!S.council || S.council.team.length >= 4) return;
       var them = S.council.pool.shift();
       if (!them) return;
       S.council.team.push(them);
       saveCouncil();
-      renderTeamGrid();
-      animateTeamIn();
-      if (S.council.r2gen) renderR2Grid();
-      if (S.council.r3gen) renderR3Panel();
-      updateLocks();
+      renderStage();
+      playRound1();
+      scrollToEl('#stageCard');
       toast('+' + svcMap[D.roles[them].ai].name + ' ' + t('addOneToast'));
-    });
-    $('#r2Gen').addEventListener('click', function () {
-      if (!S.council || r1Count() < 1) { toast(t('r2NeedOne')); return; }
-      if (!S.council.r2gen) { S.council.r2gen = true; S.council.r2 = S.council.r2 || {}; }
-      S.viewStep = 2;
-      renderR2Grid(); updateLocks(); saveCouncil();
-      if (!REDUCED) { $$('#r2Grid .c-card').forEach(function (c, i) { c.style.animationDelay = (i * 90) + 'ms'; c.classList.add('pop'); }); }
-      playRoundFx(2, t('r2Scan'), 'cyan');
-      scrollToRound(2);
-      if (r1Count() === 1) toast(t('r2OneWarn'));
-    });
-    $('#r3Gen').addEventListener('click', function () {
-      if (!S.council || r1Count() < 1) { toast(t('r3NeedOne')); return; }
-      S.council.r3gen = true;
-      S.viewStep = 3;
-      renderR3Panel(); updateLocks(); saveCouncil();
-      if (!REDUCED) { var p3 = $('#r3Out'); if (p3) { p3.classList.remove('converge'); void p3.offsetWidth; p3.classList.add('converge'); } }
-      playRoundFx(3, t('r3Converge'), 'gold');
-      scrollToRound(3);
-      if (r2Count() === 0) toast(t('r3NoR2Note'));
     });
   }
 

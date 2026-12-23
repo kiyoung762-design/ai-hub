@@ -3,23 +3,23 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>AI모아ON — 무료 AI 45종 + AI 연합 회의실 | 다온소프트</title>
-  <meta name="description" content="AI모아ON — 무료로 쓸 수 있는 AI 45종을 한 곳에. 질문 하나로 적합도 TOP 3 AI가 출전해 3라운드(각자 의견 → 서로 반박 → 최종 합의)로 토론하는 AI 연합 회의실, 프롬프트 템플릿 24종, 즐겨찾기·검색·다국어(KO/EN/JA). 서버비 0원 · 100% 무료 · 가입 0. © DAONSOFT">
-  <meta name="theme-color" content="#0b1020">
+  <title>AI모아ON — 무료 AI 45종 · 3파전 토론 무대 | 다온소프트</title>
+  <meta name="description" content="AI모아ON — 무료로 쓸 수 있는 AI 45종을 한 곳에. 질문 하나 던지면 적합도 TOP 3 AI가 무대에 올라와 말풍선으로 3파전 토론을 펼치는 AI 토론 무대, 프롬프트 템플릿 24종, 즐겨찾기·검색·다국어(KO/EN/JA). 서버비 0원 · 100% 무료 · 가입 0. © DAONSOFT">
+  <meta name="theme-color" content="#f6f8fc">
   <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="AI모아ON">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="DAONSOFT">
-  <meta property="og:title" content="🤖 AI모아ON — 무료 AI 45종 · AI 연합 회의실">
-  <meta property="og:description" content="질문 하나로 적합도 TOP 3 AI 출전 → 서로 반박 → 최종 합의. 무료 AI 45종 · 프롬프트 24종 · 100% 무료">
+  <meta property="og:title" content="🤖 AI모아ON — 무료 AI 45종 · 3파전 토론 무대">
+  <meta property="og:description" content="질문 하나 던지면 적합도 TOP 3 AI가 무대에 올라와 말풍선으로 톡! 톡! 톡! 3파전 토론. 무료 AI 45종 · 프롬프트 24종 · 100% 무료">
   <meta property="og:url" content="https://kiyoung762-design.github.io/ai-hub/">
   <meta property="og:image" content="https://kiyoung762-design.github.io/ai-hub/assets/og-aihub.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="🤖 AI모아ON — 무료 AI 45종 · AI 연합 회의실">
-  <meta name="twitter:description" content="질문 하나로 적합도 TOP 3 AI 출전 → 서로 반박 → 최종 합의. 100% 무료">
+  <meta name="twitter:title" content="🤖 AI모아ON — 무료 AI 45종 · 3파전 토론 무대">
+  <meta name="twitter:description" content="질문 하나로 무료 AI 3곳이 바로 토론! 무료 AI 45종 · 100% 무료">
   <meta name="twitter:image" content="https://kiyoung762-design.github.io/ai-hub/assets/og-aihub.png">
   <link rel="icon" type="image/png" sizes="64x64" href="assets/favicon.png">
   <link rel="icon" type="image/png" sizes="192x192" href="assets/icon-192.png">
@@ -30,10 +30,10 @@
 <body>
 
 <header class="topbar">
-  <div class="brand">
-    <img src="assets/favicon.png" alt="" width="26" height="26" class="brand-logo">
-    <span class="brand-name"><b class="b-a">AI</b><span>모아</span><b class="b-on">ON</b></span>
-  </div>
+  <a class="brand" href="./" aria-label="AI모아ON">
+    <img src="assets/favicon.png" alt="" width="30" height="30" class="brand-logo">
+    <span class="brand-name"><b class="b-ai">AI</b><b class="b-moa">모아</b><b class="b-on">ON</b></span>
+  </a>
   <div class="lang-switch" role="group" aria-label="Language">
     <button type="button" class="lang-btn" data-lang="ko">KO</button>
     <button type="button" class="lang-btn" data-lang="en">EN</button>
@@ -43,123 +43,108 @@
 
 <main class="wrap">
 
-  <!-- ═══════════ MODE BAR (무료 직접 토론 / PRO 자동 토론 예고) ═══════════ -->
-  <div class="mode-bar" id="modeBar" role="group" aria-label="Council mode">
-    <button type="button" class="mode-btn active" data-mode="manual-bridge" aria-pressed="true"><span data-i18n="modeFree">🆓 무료(직접 토론)</span></button>
-    <button type="button" class="mode-btn pro" data-mode="auto-credit" aria-pressed="false"><span data-i18n="modePro">⚡ PRO 자동 토론</span><em class="soon" data-i18n="modeProSoon">준비중</em></button>
-  </div>
-
-  <!-- ═══════════ HERO ═══════════ -->
+  <!-- ═══════════ HERO (compact) ═══════════ -->
   <section class="hero">
-    <div class="hero-kicker" data-i18n="kicker">DAONSOFT · ALL-IN-ONE AI HUB</div>
-    <h1 class="hero-title">
-      <span class="ht-a">AI</span><span class="ht-b">모아</span><span class="ht-c">ON</span>
-    </h1>
-    <p class="hero-tagline" data-i18n="tagline">무료 AI 45종을 한 곳에. 질문 하나로 AI 연합을 소집하세요.</p>
-    <div class="hero-stats">
-      <span class="stat" data-i18n="stat1">🤖 AI 45종</span>
-      <span class="stat" data-i18n="stat2">💡 프롬프트 24종</span>
-      <span class="stat" data-i18n="stat3">🆓 100% 무료 · 서버 0원 · 가입 0</span>
+    <div class="hero-text">
+      <div class="hero-kicker" data-i18n="heroBadge">DAONSOFT · 무료 AI 45종 한 곳에</div>
+      <h1 class="hero-title"><span class="ht-ai">AI</span><span class="ht-moa">모아</span><span class="ht-on">ON</span></h1>
+      <p class="hero-tagline" data-i18n="tagline">질문 하나 던지면, 딱 맞는 무료 AI 3곳이 무대에 올라와 토론해요!</p>
+    </div>
+    <div class="hero-side">
+      <div class="hero-stats">
+        <span class="stat" data-i18n="stat1">🤖 AI 45종</span>
+        <span class="stat" data-i18n="stat2">💡 프롬프트 24종</span>
+        <span class="stat" data-i18n="stat3">🆓 100% 무료</span>
+      </div>
+      <div class="mode-bar" id="modeBar" role="group" aria-label="Council mode">
+        <button type="button" class="mode-btn active" data-mode="manual-bridge" aria-pressed="true"><span data-i18n="modeFree">🆓 무료(직접 토론)</span></button>
+        <button type="button" class="mode-btn pro" data-mode="auto-credit" aria-pressed="false"><span data-i18n="modePro">⚡ PRO 자동 토론</span><em class="soon" data-i18n="modeProSoon">준비중</em></button>
+      </div>
     </div>
   </section>
 
-  <!-- ═══════════ AI 연합 회의실 (Multi-AI Council) ═══════════ -->
-  <section class="council" id="council" aria-labelledby="councilTitle">
-    <div class="council-head">
-      <div class="council-kicker" data-i18n="cKicker">MULTI-AI COUNCIL · 3라운드 토론</div>
-      <h2 class="council-title" id="councilTitle">🤝 <span data-i18n="cTitle">AI 연합 회의실</span></h2>
-      <p class="council-desc" data-i18n="cDesc">질문 하나로 AI 드림팀이 소집됩니다. ① 각자 의견 → ② 서로 반박·질문 → ③ 최종 합의 결론.</p>
+  <!-- ═══════════ 질문 입력 ═══════════ -->
+  <section class="ask-card" aria-label="Question">
+    <label class="sr-only" for="councilQ">Question</label>
+    <textarea id="councilQ" rows="2" data-i18n-ph="cPlaceholder" placeholder="무엇이든 물어보세요! 예) 40대 직장인 러닝 앱 수익화, 가능할까?" spellcheck="false"></textarea>
+    <div class="ask-foot">
+      <div class="ex-row">
+        <span class="ex-label" data-i18n="cExamples">빠른 예시</span>
+        <button type="button" class="ex-chip" data-ex="ex1" data-i18n="ex1">💼 사업 아이디어 검토</button>
+        <button type="button" class="ex-chip" data-ex="ex2" data-i18n="ex2">✍️ 글쓰기·계약서 점검</button>
+        <button type="button" class="ex-chip" data-ex="ex3" data-i18n="ex3">💻 코딩 에러 해결</button>
+        <button type="button" class="ex-chip" data-ex="ex4" data-i18n="ex4">⚡ 최신 트렌드·팩트체크</button>
+      </div>
+      <button type="button" id="councilCall" class="go-btn" data-i18n="cCall">🚀 토론 시작!</button>
+    </div>
+  </section>
+
+  <!-- ═══════════ 3파전 토론 무대 (1라운드) ═══════════ -->
+  <section class="stage-card" id="stageCard" aria-labelledby="councilTitle">
+    <div class="stage-top">
+      <div class="stage-meta">
+        <h2 class="stage-title" id="councilTitle">🎪 <span data-i18n="cTitle">3파전 토론 무대</span></h2>
+        <span class="intent-pill" id="intentTag" hidden></span>
+        <span class="team-count" id="teamCount"></span>
+      </div>
+      <div class="stage-tools">
+        <button type="button" class="mini-btn add-one" id="addOne" hidden data-i18n="addOne">+ 1명 더 참전</button>
+        <button type="button" class="replay-btn" id="replayBtn" hidden><span data-i18n="replay">▶ 장면 다시 보기</span></button>
+      </div>
     </div>
 
-    <!-- 3라운드 스테퍼 -->
-    <div class="stepper" id="stepper" role="tablist" aria-label="Council rounds"></div>
+    <div class="rounds-strip" id="roundsStrip" role="tablist" aria-label="Rounds"></div>
 
-    <!-- 질문 입력 -->
-    <div class="ask-box">
-      <label class="sr-only" for="councilQ">Question</label>
-      <textarea id="councilQ" rows="2" data-i18n-ph="cPlaceholder" placeholder="무엇이든 물어보세요." spellcheck="false"></textarea>
-      <div class="ask-row">
-        <button type="button" id="councilCall" class="call-btn" data-i18n="cCall">🚀 연합 호출</button>
-        <div class="examples">
-          <span class="ex-label" data-i18n="cExamples">빠른 예시</span>
-          <button type="button" class="ex-chip" data-ex="ex1" data-i18n="ex1">💼 사업 아이디어 검토</button>
-          <button type="button" class="ex-chip" data-ex="ex2" data-i18n="ex2">✍️ 글쓰기·계약서 점검</button>
-          <button type="button" class="ex-chip" data-ex="ex3" data-i18n="ex3">💻 코딩 에러 해결</button>
-          <button type="button" class="ex-chip" data-ex="ex4" data-i18n="ex4">⚡ 최신 트렌드·팩트체크</button>
-        </div>
+    <div class="arena">
+      <div class="seats" id="stageEmpty">
+        <div class="seat"><span>?</span><em>AI</em></div>
+        <div class="seat"><span>?</span><em>AI</em></div>
+        <div class="seat"><span>?</span><em>AI</em></div>
+        <p class="seats-hint" data-i18n="stageHint">질문을 보내면 적합도 TOP 3 AI가 이 무대에 올라와요!</p>
       </div>
+      <div class="cast" id="cast" hidden></div>
+      <p class="script-note" id="scriptNote" hidden data-i18n="scriptNote">🎬 말풍선 대사는 토론을 여는 안내 멘트예요. 각 AI에서 받은 진짜 답변을 붙여 넣으면 말풍선이 실제 답변으로 바뀝니다.</p>
     </div>
 
-    <!-- ① 각자 의견 -->
-    <section class="round" id="round1" data-round="1">
-      <div class="round-head">
-        <div>
-          <h3 class="round-title" data-i18n="r1Title">① 각자 의견</h3>
-          <p class="round-desc" data-i18n="r1Desc">질문에 맞는 AI 드림팀이 역할별로 최적화된 질문을 만들었어요.</p>
-        </div>
-        <div class="round-tools">
-          <span class="intent-tag" id="intentTag"></span>
-          <span class="team-count" id="teamCount"></span>
-          <button type="button" class="tool-btn" id="copyAllR1" data-copy="all1" data-i18n="copyAllR1" hidden>📋 전체 연합 프롬프트 복사</button>
-        </div>
-      </div>
-      <div id="r1Empty" class="lock-hint" data-i18n="r1Empty">질문을 입력하고 연합 호출을 누르면 드림팀이 편성됩니다.</div>
-      <div id="teamGrid" class="team-grid"></div>
-      <div class="add-one-wrap" id="addOneWrap" hidden>
-        <button type="button" class="tool-btn add-one" id="addOne">+ 1명 더 참전</button>
-      </div>
-      <div id="r1Timeline" class="bubble-tl" hidden></div>
-    </section>
+    <div class="bubbles" id="bubbles1" aria-live="polite"></div>
 
-    <!-- ② 서로 반박·질문 -->
-    <section class="round" id="round2" data-round="2">
-      <div class="round-head">
-        <div>
-          <h3 class="round-title" data-i18n="r2Title">② 서로 반박·질문</h3>
-          <p class="round-desc" data-i18n="r2Desc">붙여 넣은 다른 AI들의 답변을 합쳐 교차 반박 프롬프트를 만듭니다.</p>
-        </div>
-        <div class="round-tools">
-          <span class="team-count" id="r1CountTag"></span>
-          <button type="button" class="tool-btn" id="copyAllR2" data-copy="all2" data-i18n="copyAllR2" hidden>📋 전체 반박 프롬프트 복사</button>
-        </div>
-      </div>
-      <div id="r2Lock" class="lock-hint" data-i18n="r2Locked">① 라운드에서 AI 답변을 1개 이상 붙여 넣으면 열립니다.</div>
-      <div id="r2Body" hidden>
-        <div class="round-actions">
-          <button type="button" class="gen-btn" id="r2Gen" data-i18n="r2Gen">🔥 서로 질문·반박 프롬프트 만들기</button>
-        </div>
-        <div id="r2Grid" class="team-grid"></div>
-        <div id="r2Timeline" class="bubble-tl" hidden></div>
-      </div>
-    </section>
-
-    <!-- ③ 최종 합의 결론 -->
-    <section class="round" id="round3" data-round="3">
-      <div class="round-head">
-        <div>
-          <h3 class="round-title" data-i18n="r3Title">③ 최종 합의 결론</h3>
-          <p class="round-desc" data-i18n="r3Desc">1·2라운드에 모인 모든 의견을 합쳐 최종 합의 프롬프트를 만듭니다.</p>
-        </div>
-        <div class="round-tools">
-          <span class="team-count" id="r3NoteTag"></span>
-        </div>
-      </div>
-      <div id="r3Lock" class="lock-hint" data-i18n="r3Locked">① 라운드 답변을 붙여 넣으면 최종 결론 프롬프트를 만들 수 있습니다.</div>
-      <div id="r3Body" hidden>
-        <div class="round-actions">
-          <button type="button" class="gen-btn gold" id="r3Gen" data-i18n="r3Gen">👑 최종 결론 프롬프트 생성</button>
-        </div>
-        <div id="r3Out" class="r3-panel" hidden></div>
-      </div>
-    </section>
-
-    <!-- 🚀 연합 호출 레이더 스캔 오버레이 -->
-    <div class="call-scan" id="callScan" hidden aria-hidden="true">
-      <div class="scan-radar"><span class="ring"></span><span class="ring"></span><span class="ring"></span><span class="sweep"></span><span class="dot"></span></div>
-      <div class="scan-text" id="scanText"></div>
-      <div class="scan-intent" id="scanIntent"></div>
-      <div class="scan-dots"><i></i><i></i><i></i></div>
+    <div class="next-row" id="nextRow" hidden>
+      <button type="button" class="next-btn r2" id="btnR2">🔥 서로 반박</button>
+      <button type="button" class="next-btn r3" id="btnR3">👑 최종 결론</button>
+      <span class="next-hint" id="nextHint"></span>
     </div>
+    <div class="copy-all-row" id="copyAllRow" hidden>
+      <button type="button" class="mini-btn" id="copyAllR1" data-copy="all1" data-i18n="copyAllR1">📋 전체 연합 프롬프트 복사</button>
+    </div>
+  </section>
+
+  <!-- ═══════════ 2라운드 · 서로 반박 ═══════════ -->
+  <section class="cut" id="cut2" hidden aria-labelledby="cut2Title">
+    <div class="cut-head">
+      <span class="cut-num">2</span>
+      <div class="cut-titles">
+        <h3 id="cut2Title" data-i18n="cut2Title">2라운드 · 서로 반박</h3>
+        <p data-i18n="cut2Desc">1라운드 실제 답변을 서로 비교하고 반박하는 질문으로 바꿨어요.</p>
+      </div>
+      <button type="button" class="mini-btn" id="copyAllR2" data-copy="all2" data-i18n="copyAllR2">📋 전체 반박 프롬프트 복사</button>
+    </div>
+    <div class="bubbles" id="bubbles2"></div>
+    <div class="cut-foot">
+      <button type="button" class="next-btn r3" id="btnR3b">👑 최종 결론</button>
+    </div>
+  </section>
+
+  <!-- ═══════════ 3라운드 · 최종 결론 ═══════════ -->
+  <section class="cut gold" id="cut3" hidden aria-labelledby="cut3Title">
+    <div class="cut-head">
+      <span class="cut-num gold">3</span>
+      <div class="cut-titles">
+        <h3 id="cut3Title" data-i18n="cut3Title">3라운드 · 최종 결론</h3>
+        <p data-i18n="cut3Desc">의장 AI가 1·2라운드 의견을 하나로 모아 최종 결론을 냅니다.</p>
+      </div>
+    </div>
+    <div class="chairs" id="chairRow"></div>
+    <div class="bubbles" id="bubbles3"></div>
   </section>
 
   <!-- ═══════════ TABS ═══════════ -->
@@ -203,7 +188,7 @@
 
   <!-- ── 프롬프트 패널 ── -->
   <section id="panelPrompts" class="panel" role="tabpanel" aria-labelledby="tabPrompts" hidden>
-    <p class="note" data-i18n="promptNote">복사해서 원하는 AI에 붙여넣거나, 옆 버튼으로 바로 열어 보세요.</p>
+    <p class="note" data-i18n="promptNote">복사해서 원하는 AI에 붙여넣거나, 옆 버튼으로 바로 열어 보세요. [대괄호] 부분만 바꾸면 됩니다.</p>
     <div class="cat-scroll" id="promptCatChips" role="tablist" aria-label="Prompt categories"></div>
     <div id="promptGrid" class="prompt-grid"></div>
   </section>
@@ -254,7 +239,7 @@
     <p class="pro-fine" data-i18n="proCreditNote">가격과 구성은 출시 시 확정되며, 지금은 결제 기능이 전혀 없습니다. (예시 안내용)</p>
     <p class="pro-est" data-i18n="proEstLine">질문 1건 = 3명 × 3라운드 = 예상 3크레딧 (정책 초안)</p>
     <div class="pro-safe" data-i18n="proSafe">🔒 API 키는 브라우저가 아닌 서버에만 보관됩니다. 지금 이 앱은 무료 모드로만 동작하며, 가짜 응답·가짜 결제가 없습니다.</div>
-    <button type="button" class="call-btn modal-cta" id="proClose" data-i18n="proClose">무료 모드로 계속 사용하기</button>
+    <button type="button" class="go-btn modal-cta" id="proClose" data-i18n="proClose">무료 모드로 계속 사용하기</button>
   </div>
 </div>
 
