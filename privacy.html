@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>개인정보처리방침 — AI모아ON | 다온소프트</title>
+  <meta name="description" content="AI모아ON 개인정보처리방침 — 회원가입·광고·추적 없이 즐겨찾기와 질문·답변은 100% 기기 브라우저에만 저장됩니다. (KO / EN / JA)">
+  <meta name="theme-color" content="#0b1020">
+  <meta name="robots" content="index, follow">
+  <link rel="icon" type="image/png" sizes="64x64" href="assets/favicon.png">
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+  <link rel="manifest" href="manifest.json">
+  <style>
+    :root { --bg:#0b1020; --panel:#121a36; --line:#26315c; --text:#eef2ff; --dim:#c3cdea; --muted:#93a0c4; --gold:#f5c542; --gold-hi:#ffe27a; --cyan:#38bdf8; }
+    * { box-sizing: border-box; }
+    html { -webkit-text-size-adjust: 100%; }
+    body {
+      margin: 0; color: var(--text); line-height: 1.75; font-size: 14.5px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans KR", "Noto Sans JP", "Malgun Gothic", Roboto, sans-serif;
+      background: radial-gradient(900px 460px at 12% -100px, rgba(245,197,66,.14), transparent 65%), radial-gradient(900px 460px at 88% -60px, rgba(56,189,248,.14), transparent 65%), var(--bg);
+      background-attachment: fixed; min-height: 100vh; -webkit-font-smoothing: antialiased;
+    }
+    .wrap { max-width: 780px; margin: 0 auto; padding: 20px 18px 46px; }
+    .topbar { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 14px; }
+    .brand { display: flex; align-items: center; gap: 8px; text-decoration: none; color: var(--text); font-weight: 900; font-size: 17px; }
+    .brand img { border-radius: 8px; }
+    .brand b { color: var(--gold); }
+    .brand i { color: var(--cyan); font-style: normal; }
+    .back { display: inline-flex; align-items: center; gap: 5px; height: 34px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--line); background: rgba(255,255,255,.04); color: var(--dim); font-size: 12.5px; font-weight: 700; text-decoration: none; white-space: nowrap; }
+    .langs { display: flex; gap: 6px; margin-bottom: 16px; }
+    .langs button { flex: 1; min-height: 40px; border-radius: 12px; border: 1px solid var(--line); background: var(--panel); color: var(--dim); font: inherit; font-size: 13px; font-weight: 800; cursor: pointer; }
+    .langs button[aria-pressed="true"] { border-color: var(--gold); background: rgba(245,197,66,.14); color: var(--gold-hi); }
+    .doc { display: none; }
+    .doc.on { display: block; }
+    .eyebrow { display: inline-block; font-size: 11px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--gold-hi); background: rgba(245,197,66,.1); border: 1px solid rgba(245,197,66,.32); border-radius: 999px; padding: 4px 11px; margin-bottom: 12px; }
+    h1 { margin: 0; font-size: 26px; line-height: 1.28; letter-spacing: -.03em; font-weight: 900; color: #fff; }
+    .effective { margin-top: 7px; font-size: 12.5px; color: var(--muted); font-weight: 600; }
+    .lead { margin-top: 12px; color: var(--dim); }
+    .summary { margin: 18px 0 6px; padding: 15px; border-radius: 16px; background: linear-gradient(180deg, rgba(245,197,66,.13), rgba(245,197,66,.04)); border: 1px solid rgba(245,197,66,.32); }
+    .summary h2 { margin: 0 0 8px; font-size: 13.5px; color: var(--gold-hi); }
+    .summary ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 7px; }
+    .summary li { position: relative; padding-left: 18px; font-size: 13.5px; color: #f5f3ea; line-height: 1.6; }
+    .summary li::before { content: ""; position: absolute; left: 2px; top: .55em; width: 7px; height: 7px; border-radius: 2px; background: linear-gradient(150deg, #ffe27a, var(--gold)); }
+    .summary strong { color: #fff; }
+    h2 { margin: 26px 0 8px; font-size: 17px; font-weight: 800; letter-spacing: -.02em; color: #fff; }
+    h2 .n { color: var(--gold); margin-right: 6px; }
+    p { margin: 0 0 10px; color: var(--dim); }
+    ul.plain { margin: 0 0 10px; padding-left: 20px; color: var(--dim); }
+    ul.plain li { margin-bottom: 5px; }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12.5px; padding: 1px 6px; border-radius: 6px; background: rgba(56,189,248,.1); border: 1px solid rgba(56,189,248,.25); color: #bfe9ff; }
+    .card { padding: 13px 15px; border-radius: 14px; background: var(--panel); border: 1px solid var(--line); margin: 12px 0; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; margin: 8px 0 12px; }
+    th, td { border: 1px solid var(--line); padding: 8px 9px; text-align: left; vertical-align: top; color: var(--dim); }
+    th { color: #fff; background: rgba(255,255,255,.04); font-weight: 800; }
+    a { color: var(--cyan); }
+    .foot { margin-top: 28px; padding-top: 16px; border-top: 1px solid rgba(255,255,255,.08); font-size: 12px; color: var(--muted); text-align: center; line-height: 1.7; }
+    .foot a { color: var(--gold); font-weight: 800; text-decoration: none; }
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <a class="brand" href="./index.html"><img src="assets/favicon.png" width="26" height="26" alt=""><span><b>AI</b>모아<i>ON</i></span></a>
+    <a class="back" href="./index.html" id="backLink">← AI모아ON</a>
+  </div>
+
+  <div class="langs" role="group" aria-label="Language">
+    <button type="button" data-doc="ko" aria-pressed="true">한국어</button>
+    <button type="button" data-doc="en" aria-pressed="false">English</button>
+    <button type="button" data-doc="ja" aria-pressed="false">日本語</button>
+  </div>
+
+  <!-- ══════════ KO ══════════ -->
+  <article class="doc on" data-doc="ko" lang="ko">
+    <span class="eyebrow">다온소프트 · AI모아ON</span>
+    <h1>AI모아ON 개인정보처리방침</h1>
+    <div class="effective">시행일: 2026년 12월 23일</div>
+    <p class="lead">다온소프트(이하 "회사")가 운영하는 「AI모아ON」(https://kiyoung762-design.github.io/ai-hub/, 이하 "서비스")은 회원가입·로그인·서버가 없는 정적 웹앱이며, 이용자의 개인정보를 수집·저장·전송하지 않습니다.</p>
+
+    <div class="summary">
+      <h2>한눈에 보는 핵심</h2>
+      <ul>
+        <li><strong>회원가입·로그인·서버 없음</strong> — 이름·전화번호·이메일 등 개인정보를 수집하지 않습니다.</li>
+        <li><strong>즐겨찾기·질문·답변은 내 기기에만</strong> — 브라우저 <code>localStorage</code>에만 저장되고 어디로도 전송되지 않습니다.</li>
+        <li><strong>광고·분석·추적 없음</strong> — 쿠키, Google Analytics 등 제3자 도구를 사용하지 않습니다.</li>
+        <li><strong>외부 AI 사이트는 각자의 방침</strong> — "공식 열기"로 이동한 AI 서비스의 정보 처리에는 해당 서비스의 개인정보처리방침이 적용됩니다.</li>
+      </ul>
+    </div>
+
+    <h2><span class="n">1.</span>수집하는 개인정보</h2>
+    <p>서비스는 회원가입·로그인 절차가 없으며, 이름·전화번호·이메일·주소·위치 등 개인정보를 일체 수집하지 않습니다. 질문, AI 답변, 즐겨찾기, 언어 설정 등은 이용자 기기의 웹브라우저 저장소(localStorage)에만 저장되며 회사 또는 제3자의 서버로 전송되지 않습니다.</p>
+
+    <h2><span class="n">2.</span>기기에 저장되는 정보와 목적</h2>
+    <table>
+      <thead><tr><th>저장 키</th><th>내용</th><th>목적</th></tr></thead>
+      <tbody>
+        <tr><td><code>aihub_favs_v1</code></td><td>즐겨찾기한 AI 서비스 ID 목록</td><td>즐겨찾기 유지</td></tr>
+        <tr><td><code>aihub_lang_v1</code></td><td>선택한 언어(KO/EN/JA)</td><td>언어 설정 유지</td></tr>
+        <tr><td><code>aihub_freeonly_v1</code></td><td>무료만 보기 설정</td><td>필터 상태 유지</td></tr>
+        <tr><td><code>aihub_council_v1</code></td><td>AI 연합 회의실의 질문·각 AI 답변·보완 답변·최종 메모</td><td>회의록 자동 저장·복원</td></tr>
+        <tr><td><code>aihub-shell-v1</code>(캐시)</td><td>앱 화면 파일(HTML·CSS·JS·아이콘)</td><td>서비스 워커 오프라인 실행</td></tr>
+      </tbody>
+    </table>
+    <p>위 정보는 브라우저 설정의 "인터넷 사용 기록 삭제" 또는 사이트 데이터 삭제로 이용자가 언제든지 직접 지울 수 있습니다.</p>
+
+    <h2><span class="n">3.</span>외부 AI 서비스 연결</h2>
+    <p>카드의 "공식 열기", "질문 넣고 바로 열기", "복사 후 바로 열기", 프롬프트의 ChatGPT·Claude·Gemini 버튼을 누르면 각 AI 서비스의 공식 웹사이트가 새 탭으로 열립니다.</p>
+    <ul class="plain">
+      <li>일부 서비스(ChatGPT, Claude, Perplexity, Grok)는 질문 문구가 이동 주소(URL)의 <code>?q=</code> 값에 포함되어 이동합니다.</li>
+      <li>나머지 서비스는 질문을 이용자 기기의 클립보드에 복사한 뒤 공식 사이트를 엽니다.</li>
+      <li>이동한 뒤의 계정·질문·답변 처리에는 해당 AI 서비스의 개인정보처리방침과 이용약관이 적용됩니다.</li>
+      <li>서비스는 외부 AI 사이트에 자동 로그인하거나 대신 질문을 전송하지 않습니다.</li>
+    </ul>
+
+    <h2><span class="n">4.</span>쿠키·광고·분석 도구</h2>
+    <p>서비스는 쿠키를 사용하지 않으며, 광고·행태정보 수집·제3자 분석 도구(Google Analytics, 픽셀 등)를 일체 사용하지 않습니다. 외부 폰트·스크립트·이미지도 불러오지 않습니다.</p>
+
+    <h2><span class="n">5.</span>아동의 개인정보</h2>
+    <p>서비스는 개인정보를 수집하지 않으므로 만 14세 미만 아동의 개인정보도 수집하지 않습니다.</p>
+
+    <h2><span class="n">6.</span>이용자의 권리</h2>
+    <p>저장된 값은 모두 이용자 기기의 브라우저에 있으므로, 브라우저의 사이트 데이터 삭제 기능으로 즉시 열람·삭제할 수 있습니다.</p>
+
+    <h2><span class="n">7.</span>문의처</h2>
+    <div class="card">
+      <strong>다온소프트(DAONSOFT)</strong><br>
+      대표: 김기영 · 사업자등록번호: 428-17-02859<br>
+      이메일: <a href="mailto:kiyoung762@gmail.com">kiyoung762@gmail.com</a>
+    </div>
+
+    <h2><span class="n">8.</span>방침의 변경</h2>
+    <p>본 방침이 변경되면 이 페이지에 변경 내용과 시행일을 게시합니다.</p>
+
+    <div class="foot">© 2026 DAONSOFT · <a href="./index.html">AI모아ON 홈으로</a></div>
+  </article>
+
+  <!-- ══════════ EN ══════════ -->
+  <article class="doc" data-doc="en" lang="en">
+    <span class="eyebrow">DAONSOFT · AI모아ON</span>
+    <h1>AI모아ON Privacy Policy</h1>
+    <div class="effective">Effective date: December 23, 2026</div>
+    <p class="lead">AI모아ON (https://kiyoung762-design.github.io/ai-hub/, the "Service"), operated by DAONSOFT (the "Company"), is a static web app with no sign-up, login or server. It does not collect, store or transmit personal information.</p>
+
+    <div class="summary">
+      <h2>Key points</h2>
+      <ul>
+        <li><strong>No sign-up, login or server</strong> — we do not collect names, phone numbers, email addresses or any personal data.</li>
+        <li><strong>Favorites, questions and answers stay on your device</strong> — stored only in your browser's <code>localStorage</code> and never sent anywhere.</li>
+        <li><strong>No ads, analytics or tracking</strong> — no cookies and no third-party tools.</li>
+        <li><strong>External AI sites follow their own policies</strong> — once you open a service via "Open official", its own privacy policy applies.</li>
+      </ul>
+    </div>
+
+    <h2><span class="n">1.</span>Personal information we collect</h2>
+    <p>The Service has no account or login and collects no personal information such as name, phone number, email, address or location. Questions, AI answers, favorites and language settings are stored only in your browser's localStorage and are not transmitted to the Company or any third party.</p>
+
+    <h2><span class="n">2.</span>Information stored on your device</h2>
+    <table>
+      <thead><tr><th>Storage key</th><th>Content</th><th>Purpose</th></tr></thead>
+      <tbody>
+        <tr><td><code>aihub_favs_v1</code></td><td>IDs of favorited AI services</td><td>Keep favorites</td></tr>
+        <tr><td><code>aihub_lang_v1</code></td><td>Selected language (KO/EN/JA)</td><td>Keep language setting</td></tr>
+        <tr><td><code>aihub_freeonly_v1</code></td><td>Free-only filter setting</td><td>Keep filter state</td></tr>
+        <tr><td><code>aihub_council_v1</code></td><td>Council question, answers, revisions and final note</td><td>Auto-save and restore the council record</td></tr>
+        <tr><td><code>aihub-shell-v1</code> (cache)</td><td>App shell files (HTML·CSS·JS·icons)</td><td>Offline support via service worker</td></tr>
+      </tbody>
+    </table>
+    <p>You can erase this data at any time by clearing site data or browsing history in your browser settings.</p>
+
+    <h2><span class="n">3.</span>Links to external AI services</h2>
+    <p>Buttons such as "Open official", "Open with question" and the ChatGPT/Claude/Gemini links open each AI service's official website in a new tab. For some services (ChatGPT, Claude, Perplexity, Grok) the question text is placed in the <code>?q=</code> URL parameter; for others the prompt is copied to your clipboard before opening the site. Account, question and answer handling on those sites is governed by their own privacy policies. The Service never logs you in to or sends questions to external AIs on your behalf.</p>
+
+    <h2><span class="n">4.</span>Cookies, ads and analytics</h2>
+    <p>The Service uses no cookies, no advertising, no behavioral tracking and no third-party analytics or pixels, and loads no external fonts, scripts or images.</p>
+
+    <h2><span class="n">5.</span>Children's privacy</h2>
+    <p>Because no personal information is collected, no data of children under 14 is collected either.</p>
+
+    <h2><span class="n">6.</span>Your rights</h2>
+    <p>All stored values live in your own browser and can be viewed or deleted immediately via your browser's site-data controls.</p>
+
+    <h2><span class="n">7.</span>Contact</h2>
+    <div class="card">
+      <strong>DAONSOFT</strong><br>
+      Representative: Kim Gi-yeong · Business Registration No.: 428-17-02859<br>
+      Email: <a href="mailto:kiyoung762@gmail.com">kiyoung762@gmail.com</a>
+    </div>
+
+    <h2><span class="n">8.</span>Changes</h2>
+    <p>Any change to this policy will be posted on this page with its effective date.</p>
+
+    <div class="foot">© 2026 DAONSOFT · <a href="./index.html">Back to AI모아ON</a></div>
+  </article>
+
+  <!-- ══════════ JA ══════════ -->
+  <article class="doc" data-doc="ja" lang="ja">
+    <span class="eyebrow">DAONSOFT · AI모아ON</span>
+    <h1>AI모아ON プライバシーポリシー</h1>
+    <div class="effective">施行日：2026年12月23日</div>
+    <p class="lead">DAONSOFT（以下「当社」）が運営する「AI모아ON」（https://kiyoung762-design.github.io/ai-hub/、以下「本サービス」）は、会員登録・ログイン・サーバーのない静的なWebアプリであり、利用者の個人情報を収集・保存・送信しません。</p>
+
+    <div class="summary">
+      <h2>要点</h2>
+      <ul>
+        <li><strong>会員登録・ログイン・サーバーなし</strong> — 氏名・電話番号・メールアドレスなどの個人情報を収集しません。</li>
+        <li><strong>お気に入り・質問・回答は端末内のみ</strong> — ブラウザの <code>localStorage</code> にのみ保存され、どこにも送信されません。</li>
+        <li><strong>広告・分析・追跡なし</strong> — Cookie や第三者ツールを使用しません。</li>
+        <li><strong>外部AIサイトは各社のポリシーに従います</strong> — 「公式を開く」で移動した先の情報処理には、そのサービスのプライバシーポリシーが適用されます。</li>
+      </ul>
+    </div>
+
+    <h2><span class="n">1.</span>収集する個人情報</h2>
+    <p>本サービスには会員登録・ログインがなく、氏名・電話番号・メールアドレス・住所・位置情報などの個人情報を一切収集しません。質問、AIの回答、お気に入り、言語設定は利用者のブラウザの localStorage にのみ保存され、当社や第三者のサーバーへ送信されません。</p>
+
+    <h2><span class="n">2.</span>端末に保存される情報と目的</h2>
+    <table>
+      <thead><tr><th>保存キー</th><th>内容</th><th>目的</th></tr></thead>
+      <tbody>
+        <tr><td><code>aihub_favs_v1</code></td><td>お気に入りAIサービスのID</td><td>お気に入りの保持</td></tr>
+        <tr><td><code>aihub_lang_v1</code></td><td>選択した言語（KO/EN/JA）</td><td>言語設定の保持</td></tr>
+        <tr><td><code>aihub_freeonly_v1</code></td><td>無料のみ表示の設定</td><td>フィルター状態の保持</td></tr>
+        <tr><td><code>aihub_council_v1</code></td><td>AI連合会議室の質問・回答・補強・最終メモ</td><td>自動保存と復元</td></tr>
+        <tr><td><code>aihub-shell-v1</code>（キャッシュ）</td><td>アプリ画面ファイル（HTML・CSS・JS・アイコン）</td><td>Service Worker によるオフライン実行</td></tr>
+      </tbody>
+    </table>
+    <p>これらの情報は、ブラウザ設定の閲覧履歴・サイトデータ削除からいつでも消去できます。</p>
+
+    <h2><span class="n">3.</span>外部AIサービスへのリンク</h2>
+    <p>「公式を開く」「質問を入れてすぐ開く」、および ChatGPT・Claude・Gemini のボタンを押すと、各AIサービスの公式サイトが新しいタブで開きます。一部のサービス（ChatGPT、Claude、Perplexity、Grok）では質問文が URL の <code>?q=</code> に含まれて移動します。それ以外は質問をクリップボードにコピーしてから公式サイトを開きます。移動後のアカウント・質問・回答の取り扱いには、各サービスのプライバシーポリシーが適用されます。本サービスが外部AIへ自動ログインしたり、代わりに質問を送信したりすることはありません。</p>
+
+    <h2><span class="n">4.</span>Cookie・広告・分析ツール</h2>
+    <p>本サービスは Cookie を使用せず、広告、行動情報の収集、第三者の分析ツール（Google Analytics 等）を一切使用しません。外部フォント・スクリプト・画像も読み込みません。</p>
+
+    <h2><span class="n">5.</span>子どもの個人情報</h2>
+    <p>個人情報を収集しないため、14歳未満の子どもの情報も収集しません。</p>
+
+    <h2><span class="n">6.</span>利用者の権利</h2>
+    <p>保存された値はすべて利用者のブラウザ内にあり、ブラウザのサイトデータ削除機能でいつでも確認・削除できます。</p>
+
+    <h2><span class="n">7.</span>お問い合わせ</h2>
+    <div class="card">
+      <strong>DAONSOFT</strong><br>
+      代表：キム・ギヨン · 事業者登録番号：428-17-02859<br>
+      メール：<a href="mailto:kiyoung762@gmail.com">kiyoung762@gmail.com</a>
+    </div>
+
+    <h2><span class="n">8.</span>ポリシーの変更</h2>
+    <p>本ポリシーを変更する場合は、本ページに内容と施行日を掲載します。</p>
+
+    <div class="foot">© 2026 DAONSOFT · <a href="./index.html">AI모아ON ホームへ</a></div>
+  </article>
+</div>
+
+<script>
+  (function () {
+    var btns = document.querySelectorAll('.langs button');
+    var docs = document.querySelectorAll('.doc');
+    var backs = { ko: '← AI모아ON', en: '← AI모아ON', ja: '← AI모아ON' };
+    function show(lang) {
+      for (var i = 0; i < btns.length; i++) btns[i].setAttribute('aria-pressed', btns[i].getAttribute('data-doc') === lang ? 'true' : 'false');
+      for (var j = 0; j < docs.length; j++) docs[j].classList.toggle('on', docs[j].getAttribute('data-doc') === lang);
+      document.documentElement.lang = lang;
+      var b = document.getElementById('backLink'); if (b) b.textContent = backs[lang] || backs.ko;
+    }
+    for (var i = 0; i < btns.length; i++) btns[i].addEventListener('click', function () { show(this.getAttribute('data-doc')); });
+    try {
+      var saved = JSON.parse(localStorage.getItem('aihub_lang_v1') || '"ko"');
+      if (saved === 'en' || saved === 'ja' || saved === 'ko') show(saved);
+    } catch (e) { /* ignore */ }
+  })();
+</script>
+</body>
+</html>

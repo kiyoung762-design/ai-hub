@@ -1,0 +1,20 @@
+{
+  "name": "AI모아ON — 무료 AI 45종 · AI 연합 회의실",
+  "short_name": "AI모아ON",
+  "id": "/ai-hub/",
+  "description": "무료 AI 45종을 한 곳에. 질문 하나로 AI 연합 드림팀이 3라운드(각자 의견 → 서로 반박 → 최종 합의)로 토론하는 AI 연합 회의실과 프롬프트 24종.",
+  "lang": "ko",
+  "dir": "ltr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0b1020",
+  "theme_color": "#0b1020",
+  "categories": ["productivity", "utilities"],
+  "icons": [
+    { "src": "assets/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "assets/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "assets/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
